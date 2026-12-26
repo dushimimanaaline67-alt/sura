@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paccy Photographer — Cinematic Photography & Videography</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for cinematic icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Playfair Display for luxury headings, Inter for clean UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- GSAP for smooth cinematic animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brandGreen: {
+                            DEFAULT: '#059669', // Vibrant Emerald Green
+                            light: '#10B981',
+                            dark: '#047857',
+                            soft: '#ECFDF5'
+                        },
+                        brandYellow: {
+                            DEFAULT: '#EAB308', // Golden Yellow
+                            bright: '#FACC15',
+                            dark: '#CA8A04',
+                            soft: '#FEF9C3'
+                        },
+                        darkSlate: {
+                            900: '#0F172A',
+                            800: '#1E293B',
+                            700: '#334155',
+                            600: '#475569'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Inter"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FFFFFF;
+            color: #0F172A;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, .font-luxury {
+            font-family: 'Playfair Display', serif;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F8FAFC;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #059669;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #EAB308;
+        }
+        /* Cinematic Shutter Animation overlay */
+        #shutter-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            transition: opacity 0.8s ease;
+        }
+        /* Gallery Masonry Layout */
+        .masonry-grid {
+            column-count: 1;
+            column-gap: 1.5rem;
+        }
+        @media(min-width: 640px) { .masonry-grid { column-count: 2; } }
+        @media(min-width: 1024px) { .masonry-grid { column-count: 3; } }
+        .masonry-item {
+            break-inside: avoid;
+            margin-bottom: 1.5rem;
+        }
+        .green-glow {
+            box-shadow: 0 10px 30px -10px rgba(5, 150, 105, 0.3);
+        }
+        .yellow-glow {
+            box-shadow: 0 10px 30px -10px rgba(234, 179, 8, 0.4);
+        }
+    </style>
+</head>
+<body class="bg-white text-darkSlate-900 antialiased selection:bg-brandYellow selection:text-black">
+
+    <!-- 1. CINEMATIC INTRO ANIMATION & SHUTTER EFFECT -->
+    <div id="shutter-overlay">
+        <div class="text-center z-10 px-4">
+            <div class="mb-6 inline-block p-5 rounded-full bg-brandGreen-soft border-2 border-brandGreen shadow-xl animate-pulse">
+                <i class="fa-solid fa-camera-retro text-4xl text-brandGreen"></i>
+            </div>
+            <h1 class="font-serif text-3xl sm:text-5xl font-bold tracking-wider text-darkSlate-900 mb-2 uppercase">
+                Paccy <span class="text-brandGreen">Photographer</span>
+            </h1>
+            <p class="text-xs sm:text-sm tracking-[0.3em] text-brandGreen-dark font-semibold uppercase">Capturing Timeless Cinematic Moments</p>
+            <div class="mt-8 w-48 h-1.5 bg-slate-100 mx-auto overflow-hidden rounded-full border border-slate-200">
+                <div id="loader-bar" class="w-full h-full bg-gradient-to-r from-brandGreen via-brandYellow to-brandGreen transform -translate-x-full"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICATION MODAL -->
+    <div id="custom-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-darkSlate-900/60 backdrop-blur-md hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-white border-2 border-brandGreen p-8 rounded-3xl max-w-md w-full mx-4 shadow-2xl transform scale-95 transition-transform duration-300" id="modal-content">
+            <div class="text-center">
+                <div id="modal-icon" class="w-16 h-16 bg-brandGreen-soft rounded-full flex items-center justify-center mx-auto mb-4 text-brandGreen text-2xl border border-brandGreen/30">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <h3 id="modal-title" class="font-serif text-2xl text-darkSlate-900 mb-2 font-bold">Success!</h3>
+                <p id="modal-message" class="text-darkSlate-600 text-sm mb-6">Your message has been received.</p>
+                <button onclick="closeModal()" class="w-full py-3.5 bg-brandGreen hover:bg-brandGreen-dark text-white font-semibold rounded-xl transition-all shadow-lg green-glow">
+                    Continue Exploring
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVIGATION BAR -->
+    <header id="navbar" class="fixed top-0 left-0 right-0 z-40 transition-all duration-300 bg-white/90 backdrop-blur-md border-b border-slate-100 py-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+            <a href="#" class="flex items-center space-x-3 group">
+                <div class="w-10 h-10 rounded-full bg-brandGreen text-white flex items-center justify-center font-bold shadow-md group-hover:bg-brandYellow group-hover:text-darkSlate-900 transition-all duration-300">
+                    <i class="fa-solid fa-camera text-sm"></i>
+                </div>
+                <span class="font-serif text-xl sm:text-2xl font-bold tracking-wide text-darkSlate-900">
+                    PACCY <span class="text-brandGreen font-medium text-base sm:text-lg">Studios</span>
+                </span>
+            </a>
+
+            <!-- Desktop Nav Links -->
+            <nav class="hidden md:flex items-center space-x-8 text-sm font-semibold text-darkSlate-700">
+                <a href="#hero" class="hover:text-brandGreen transition-colors">Home</a>
+                <a href="#services" class="hover:text-brandGreen transition-colors">Services</a>
+                <a href="#portfolio" class="hover:text-brandGreen transition-colors">Portfolio</a>
+                <a href="#about" class="hover:text-brandGreen transition-colors">About & Trust</a>
+                <a href="#contact" class="hover:text-brandGreen transition-colors">Contact</a>
+            </nav>
+
+            <div class="hidden md:flex items-center space-x-4">
+                <a href="https://wa.me/250780000000" target="_blank" class="px-5 py-2.5 rounded-full bg-brandGreen hover:bg-brandGreen-dark text-white text-sm font-semibold transition-all shadow-md green-glow flex items-center space-x-2">
+                    <i class="fa-brands fa-whatsapp text-lg"></i>
+                    <span>WhatsApp</span>
+                </a>
+            </div>
+
+            <!-- Mobile Menu Toggle -->
+            <button id="menu-btn" class="md:hidden text-darkSlate-800 hover:text-brandGreen text-2xl focus:outline-none">
+                <i class="fa-solid fa-bars-staggered"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="absolute top-full left-0 right-0 bg-white border-b border-slate-200 hidden flex-col px-6 py-6 space-y-4 md:hidden shadow-2xl">
+            <a href="#hero" class="mobile-link text-lg font-semibold text-darkSlate-800 hover:text-brandGreen">Home</a>
+            <a href="#services" class="mobile-link text-lg font-semibold text-darkSlate-800 hover:text-brandGreen">Services</a>
+            <a href="#portfolio" class="mobile-link text-lg font-semibold text-darkSlate-800 hover:text-brandGreen">Portfolio</a>
+            <a href="#about" class="mobile-link text-lg font-semibold text-darkSlate-800 hover:text-brandGreen">About & Trust</a>
+            <a href="#contact" class="mobile-link text-lg font-semibold text-darkSlate-800 hover:text-brandGreen">Contact</a>
+            <div class="pt-4 border-t border-slate-100 flex flex-col space-y-3">
+                <a href="https://wa.me/250780000000" target="_blank" class="w-full py-3 bg-brandGreen text-white font-semibold rounded-xl text-center flex items-center justify-center space-x-2 shadow-md">
+                    <i class="fa-brands fa-whatsapp text-xl"></i>
+                    <span>Chat on WhatsApp</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. HERO SECTION -->
+    <section id="hero" class="relative h-screen flex items-center justify-center overflow-hidden pt-16">
+        <!-- Background Slideshow Carousel -->
+        <div class="absolute inset-0 z-0">
+            <div class="absolute inset-0 bg-gradient-to-t from-white via-darkSlate-900/40 to-darkSlate-900/70 z-10"></div>
+            <!-- Slide 1 -->
+            <div class="hero-slide absolute inset-0 bg-cover bg-center opacity-100 transition-opacity duration-1000 transform scale-105" style="background-image: url('https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1920&q=80')"></div>
+            <!-- Slide 2 -->
+            <div class="hero-slide absolute inset-0 bg-cover bg-center opacity-0 transition-opacity duration-1000 transform scale-100" style="background-image: url('https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=1920&q=80')"></div>
+            <!-- Slide 3 -->
+            <div class="hero-slide absolute inset-0 bg-cover bg-center opacity-0 transition-opacity duration-1000 transform scale-100" style="background-image: url('https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=1920&q=80')"></div>
+            <!-- Slide 4 -->
+            <div class="hero-slide absolute inset-0 bg-cover bg-center opacity-0 transition-opacity duration-1000 transform scale-100" style="background-image: url('https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1920&q=80')"></div>
+        </div>
+
+        <!-- Hero Content -->
+        <div class="relative z-20 max-w-5xl mx-auto px-4 text-center">
+            <div class="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-brandGreen/30 shadow-lg mb-6">
+                <span class="w-2.5 h-2.5 rounded-full bg-brandGreen animate-pulse"></span>
+                <span class="text-xs uppercase tracking-widest text-brandGreen font-bold">Premium Cinematic Studio</span>
+            </div>
+            <h1 class="font-serif text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-white drop-shadow-md mb-6 leading-tight">
+                Every Moment <br><span class="text-brandYellow italic font-normal">Tells a Story.</span>
+            </h1>
+            <p class="text-base sm:text-xl text-slate-100 max-w-2xl mx-auto mb-10 font-medium leading-relaxed drop-shadow-sm">
+                We capture your most precious moments through breathtaking photography and cinematic videography crafted with passion and precision.
+            </p>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a href="#portfolio" class="w-full sm:w-auto px-8 py-4 bg-brandGreen hover:bg-brandYellow hover:text-darkSlate-900 text-white font-semibold rounded-full transition-all duration-300 shadow-xl green-glow flex items-center justify-center space-x-3 group">
+                    <span>Explore Our Work</span>
+                    <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                </a>
+                <a href="#contact" class="w-full sm:w-auto px-8 py-4 bg-brandYellow hover:bg-brandGreen hover:text-white text-darkSlate-900 font-semibold rounded-full transition-all duration-300 shadow-xl yellow-glow flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    <span>Book a Photographer</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-20 flex flex-col items-center">
+            <span class="text-[10px] uppercase tracking-[0.3em] text-darkSlate-800 font-bold mb-2">Scroll Down</span>
+            <div class="w-5 h-9 rounded-full border-2 border-brandGreen flex items-start justify-center p-1 bg-white/80 backdrop-blur-sm">
+                <div class="w-1.5 h-2.5 bg-brandGreen rounded-full animate-bounce"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. SERVICES SECTION -->
+    <section id="services" class="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative bg-white">
+        <div class="text-center max-w-3xl mx-auto mb-16">
+            <span class="text-xs uppercase tracking-[0.3em] text-brandGreen font-bold block mb-3">What We Offer</span>
+            <h2 class="font-serif text-3xl sm:text-5xl font-bold text-darkSlate-900 mb-4">Our Cinematic Services</h2>
+            <p class="text-darkSlate-600 text-base sm:text-lg">From intimate weddings to grand corporate galas, we deliver timeless visual storytelling.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <!-- Service 1 -->
+            <div class="group bg-slate-50 border border-slate-200 hover:border-brandGreen rounded-3xl overflow-hidden transition-all duration-500 hover:shadow-xl hover:-translate-y-1 flex flex-col justify-between">
+                <div>
+                    <div class="relative h-52 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80" alt="Wedding" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-darkSlate-900/60 via-transparent to-transparent"></div>
+                        <span class="absolute top-4 right-4 bg-brandYellow text-darkSlate-900 px-3 py-1 rounded-full text-xs font-bold shadow-md">Featured</span>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-serif text-xl font-bold text-darkSlate-900 mb-2 group-hover:text-brandGreen transition-colors">Wedding Photography & Videography</h3>
+                        <p class="text-darkSlate-600 text-sm leading-relaxed mb-6">Complete cinematic coverage of your love story with drone footage, highlights, and pristine albums.</p>
+                    </div>
+                </div>
+                <div class="px-6 pb-6">
+                    <button onclick="selectService('Wedding Photography and Videography')" class="w-full py-3 bg-brandGreen-soft hover:bg-brandGreen hover:text-white text-brandGreen font-semibold text-sm rounded-xl transition-all border border-brandGreen/20 flex items-center justify-center space-x-2">
+                        <span>Book This Service</span>
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Service 2 -->
+            <div class="group bg-slate-50 border border-slate-200 hover:border-brandGreen rounded-3xl overflow-hidden transition-all duration-500 hover:shadow-xl hover:-translate-y-1 flex flex-col justify-between">
+                <div>
+                    <div class="relative h-52 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=600&q=80" alt="Birthdays" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-darkSlate-900/60 via-transparent to-transparent"></div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-serif text-xl font-bold text-darkSlate-900 mb-2 group-hover:text-brandGreen transition-colors">Birthday Parties & Celebrations</h3>
+                        <p class="text-darkSlate-600 text-sm leading-relaxed mb-6">Capture the joy, laughter, and candid energy of milestone birthdays and festive celebrations.</p>
+                    </div>
+                </div>
+                <div class="px-6 pb-6">
+                    <button onclick="selectService('Birthday Parties and Celebrations')" class="w-full py-3 bg-brandGreen-soft hover:bg-brandGreen hover:text-white text-brandGreen font-semibold text-sm rounded-xl transition-all border border-brandGreen/20 flex items-center justify-center space-x-2">
+                        <span>Book This Service</span>
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Service 3 -->
+            <div class="group bg-slate-50 border border-slate-200 hover:border-brandGreen rounded-3xl overflow-hidden transition-all duration-500 hover:shadow-xl hover:-translate-y-1 flex flex-col justify-between">
+                <div>
+                    <div class="relative h-52 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=600&q=80" alt="Corporate" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-darkSlate-900/60 via-transparent to-transparent"></div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-serif text-xl font-bold text-darkSlate-900 mb-2 group-hover:text-brandGreen transition-colors">Corporate Events & Conferences</h3>
+                        <p class="text-darkSlate-600 text-sm leading-relaxed mb-6">Professional branding, keynote coverage, and executive headshots for your corporate gatherings.</p>
+                    </div>
+                </div>
+                <div class="px-6 pb-6">
+                    <button onclick="selectService('Corporate Events and Conferences')" class="w-full py-3 bg-brandGreen-soft hover:bg-brandGreen hover:text-white text-brandGreen font-semibold text-sm rounded-xl transition-all border border-brandGreen/20 flex items-center justify-center space-x-2">
+                        <span>Book This Service</span>
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Service 4 -->
+            <div class="group bg-slate-50 border border-slate-200 hover:border-brandGreen rounded-3xl overflow-hidden transition-all duration-500 hover:shadow-xl hover:-translate-y-1 flex flex-col justify-between">
+                <div>
+                    <div class="relative h-52 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=600&q=80" alt="Graduation" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-darkSlate-900/60 via-transparent to-transparent"></div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-serif text-xl font-bold text-darkSlate-900 mb-2 group-hover:text-brandGreen transition-colors">Graduation Photography</h3>
+                        <p class="text-darkSlate-600 text-sm leading-relaxed mb-6">Celebrate your academic milestones with striking portraits and joyful family moments.</p>
+                    </div>
+                </div>
+                <div class="px-6 pb-6">
+                    <button onclick="selectService('Graduation Photography')" class="w-full py-3 bg-brandGreen-soft hover:bg-brandGreen hover:text-white text-brandGreen font-semibold text-sm rounded-xl transition-all border border-brandGreen/20 flex items-center justify-center space-x-2">
+                        <span>Book This Service</span>
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Service 5 -->
+            <div class="group bg-slate-50 border border-slate-200 hover:border-brandGreen rounded-3xl overflow-hidden transition-all duration-500 hover:shadow-xl hover:-translate-y-1 flex flex-col justify-between">
+                <div>
+                    <div class="relative h-52 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80" alt="Portrait & Fashion" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-darkSlate-900/60 via-transparent to-transparent"></div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-serif text-xl font-bold text-darkSlate-900 mb-2 group-hover:text-brandGreen transition-colors">Portrait & Fashion Photography</h3>
+                        <p class="text-darkSlate-600 text-sm leading-relaxed mb-6">High-end fashion styling, model portfolios, and expressive editorial portraiture.</p>
+                    </div>
+                </div>
+                <div class="px-6 pb-6">
+                    <button onclick="selectService('Portrait and Fashion Photography')" class="w-full py-3 bg-brandGreen-soft hover:bg-brandGreen hover:text-white text-brandGreen font-semibold text-sm rounded-xl transition-all border border-brandGreen/20 flex items-center justify-center space-x-2">
+                        <span>Book This Service</span>
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Service 6 -->
+            <div class="group bg-slate-50 border border-slate-200 hover:border-brandGreen rounded-3xl overflow-hidden transition-all duration-500 hover:shadow-xl hover:-translate-y-1 flex flex-col justify-between">
+                <div>
+                    <div class="relative h-52 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=600&q=80" alt="Engagement" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-darkSlate-900/60 via-transparent to-transparent"></div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-serif text-xl font-bold text-darkSlate-900 mb-2 group-hover:text-brandGreen transition-colors">Engagement & Couple Shoots</h3>
+                        <p class="text-darkSlate-600 text-sm leading-relaxed mb-6">Romantic outdoor or studio sessions capturing authentic chemistry and affection.</p>
+                    </div>
+                </div>
+                <div class="px-6 pb-6">
+                    <button onclick="selectService('Engagement and Couple Photography')" class="w-full py-3 bg-brandGreen-soft hover:bg-brandGreen hover:text-white text-brandGreen font-semibold text-sm rounded-xl transition-all border border-brandGreen/20 flex items-center justify-center space-x-2">
+                        <span>Book This Service</span>
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Service 7 -->
+            <div class="group bg-slate-50 border border-slate-200 hover:border-brandGreen rounded-3xl overflow-hidden transition-all duration-500 hover:shadow-xl hover:-translate-y-1 flex flex-col justify-between">
+                <div>
+                    <div class="relative h-52 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=600&q=80" alt="Music Videos" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-darkSlate-900/60 via-transparent to-transparent"></div>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="w-12 h-12 rounded-full bg-brandYellow text-darkSlate-900 flex items-center justify-center shadow-lg"><i class="fa-solid fa-play ml-0.5"></i></div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-serif text-xl font-bold text-darkSlate-900 mb-2 group-hover:text-brandGreen transition-colors">Music Videos & Promos</h3>
+                        <p class="text-darkSlate-600 text-sm leading-relaxed mb-6">Cinematic music videos, commercial promos, and brand storytelling with 4K resolution.</p>
+                    </div>
+                </div>
+                <div class="px-6 pb-6">
+                    <button onclick="selectService('Music Videos and Promotional Videos')" class="w-full py-3 bg-brandGreen-soft hover:bg-brandGreen hover:text-white text-brandGreen font-semibold text-sm rounded-xl transition-all border border-brandGreen/20 flex items-center justify-center space-x-2">
+                        <span>Book This Service</span>
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Service 8 -->
+            <div class="group bg-slate-50 border border-slate-200 hover:border-brandGreen rounded-3xl overflow-hidden transition-all duration-500 hover:shadow-xl hover:-translate-y-1 flex flex-col justify-between">
+                <div>
+                    <div class="relative h-52 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=600&q=80" alt="Special Events" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-darkSlate-900/60 via-transparent to-transparent"></div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-serif text-xl font-bold text-darkSlate-900 mb-2 group-hover:text-brandGreen transition-colors">Other Special Events</h3>
+                        <p class="text-darkSlate-600 text-sm leading-relaxed mb-6">Customized photography and videography for any unique gathering or private celebration.</p>
+                    </div>
+                </div>
+                <div class="px-6 pb-6">
+                    <button onclick="selectService('Other Special Events')" class="w-full py-3 bg-brandGreen-soft hover:bg-brandGreen hover:text-white text-brandGreen font-semibold text-sm rounded-xl transition-all border border-brandGreen/20 flex items-center justify-center space-x-2">
+                        <span>Book This Service</span>
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. PORTFOLIO GALLERY SECTION -->
+    <section id="portfolio" class="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-slate-200 bg-slate-50/50">
+        <div class="text-center max-w-3xl mx-auto mb-12">
+            <span class="text-xs uppercase tracking-[0.3em] text-brandGreen font-bold block mb-3">Our Masterpieces</span>
+            <h2 class="font-serif text-3xl sm:text-5xl font-bold text-darkSlate-900 mb-4">Portfolio Gallery</h2>
+            <p class="text-darkSlate-600 text-base sm:text-lg">Explore our curated collections of weddings, portraits, celebrations, and cinematic reels.</p>
+        </div>
+
+        <!-- Category Filters -->
+        <div class="flex flex-wrap items-center justify-center gap-3 mb-12">
+            <button onclick="filterGallery('all')" class="filter-btn px-6 py-2.5 rounded-full text-sm font-semibold transition-all bg-brandGreen text-white shadow-md green-glow" data-filter="all">All Works</button>
+            <button onclick="filterGallery('weddings')" class="filter-btn px-6 py-2.5 rounded-full text-sm font-semibold transition-all bg-white text-darkSlate-700 border border-slate-200 hover:border-brandGreen hover:text-brandGreen shadow-sm" data-filter="weddings">Weddings</button>
+            <button onclick="filterGallery('parties')" class="filter-btn px-6 py-2.5 rounded-full text-sm font-semibold transition-all bg-white text-darkSlate-700 border border-slate-200 hover:border-brandGreen hover:text-brandGreen shadow-sm" data-filter="parties">Parties</button>
+            <button onclick="filterGallery('portraits')" class="filter-btn px-6 py-2.5 rounded-full text-sm font-semibold transition-all bg-white text-darkSlate-700 border border-slate-200 hover:border-brandGreen hover:text-brandGreen shadow-sm" data-filter="portraits">Portraits</button>
+            <button onclick="filterGallery('events')" class="filter-btn px-6 py-2.5 rounded-full text-sm font-semibold transition-all bg-white text-darkSlate-700 border border-slate-200 hover:border-brandGreen hover:text-brandGreen shadow-sm" data-filter="events">Events</button>
+            <button onclick="filterGallery('videos')" class="filter-btn px-6 py-2.5 rounded-full text-sm font-semibold transition-all bg-white text-darkSlate-700 border border-slate-200 hover:border-brandGreen hover:text-brandGreen shadow-sm" data-filter="videos">Videos</button>
+        </div>
+
+        <!-- Masonry Grid -->
+        <div class="masonry-grid" id="gallery-container">
+            <!-- Item 1: Wedding -->
+            <div class="masonry-item gallery-card" data-category="weddings">
+                <div class="relative group rounded-3xl overflow-hidden bg-white border border-slate-200 shadow-md cursor-pointer" onclick="openLightbox('https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80', 'Timeless Wedding Vows', 'Weddings')">
+                    <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80" alt="Wedding" class="w-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t from-darkSlate-900/80 via-darkSlate-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
+                        <span class="text-xs uppercase tracking-widest text-brandYellow font-bold mb-1">Weddings</span>
+                        <h4 class="font-serif text-xl font-bold text-white">Timeless Wedding Vows</h4>
+                        <p class="text-xs text-slate-200 mt-1">Click to view full screen</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 2: Portraits -->
+            <div class="masonry-item gallery-card" data-category="portraits">
+                <div class="relative group rounded-3xl overflow-hidden bg-white border border-slate-200 shadow-md cursor-pointer" onclick="openLightbox('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1200&q=80', 'Editorial Fashion Portrait', 'Portraits')">
+                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80" alt="Portrait" class="w-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t from-darkSlate-900/80 via-darkSlate-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
+                        <span class="text-xs uppercase tracking-widest text-brandYellow font-bold mb-1">Portraits</span>
+                        <h4 class="font-serif text-xl font-bold text-white">Editorial Fashion Portrait</h4>
+                        <p class="text-xs text-slate-200 mt-1">Click to view full screen</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 3: Videos -->
+            <div class="masonry-item gallery-card" data-category="videos">
+                <div class="relative group rounded-3xl overflow-hidden bg-white border border-slate-200 shadow-md cursor-pointer" onclick="openLightbox('https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=1200&q=80', 'Cinematic Wedding Highlight Reel', 'Videos')">
+                    <img src="https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=600&q=80" alt="Video Reel" class="w-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <div class="w-16 h-16 rounded-full bg-brandYellow text-darkSlate-900 flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-play text-xl ml-1"></i>
+                        </div>
+                    </div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-darkSlate-900/80 via-darkSlate-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
+                        <span class="text-xs uppercase tracking-widest text-brandYellow font-bold mb-1">Videos</span>
+                        <h4 class="font-serif text-xl font-bold text-white">Cinematic Wedding Highlight Reel</h4>
+                        <p class="text-xs text-slate-200 mt-1">Click to play video preview</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 4: Parties -->
+            <div class="masonry-item gallery-card" data-category="parties">
+                <div class="relative group rounded-3xl overflow-hidden bg-white border border-slate-200 shadow-md cursor-pointer" onclick="openLightbox('https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=1200&q=80', 'VIP Birthday Celebration', 'Parties')">
+                    <img src="https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=600&q=80" alt="Party" class="w-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t from-darkSlate-900/80 via-darkSlate-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
+                        <span class="text-xs uppercase tracking-widest text-brandYellow font-bold mb-1">Parties</span>
+                        <h4 class="font-serif text-xl font-bold text-white">VIP Birthday Celebration</h4>
+                        <p class="text-xs text-slate-200 mt-1">Click to view full screen</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 5: Events -->
+            <div class="masonry-item gallery-card" data-category="events">
+                <div class="relative group rounded-3xl overflow-hidden bg-white border border-slate-200 shadow-md cursor-pointer" onclick="openLightbox('https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80', 'Annual Corporate Leadership Summit', 'Events')">
+                    <img src="https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=600&q=80" alt="Event" class="w-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t from-darkSlate-900/80 via-darkSlate-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
+                        <span class="text-xs uppercase tracking-widest text-brandYellow font-bold mb-1">Events</span>
+                        <h4 class="font-serif text-xl font-bold text-white">Annual Corporate Leadership Summit</h4>
+                        <p class="text-xs text-slate-200 mt-1">Click to view full screen</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 6: Weddings -->
+            <div class="masonry-item gallery-card" data-category="weddings">
+                <div class="relative group rounded-3xl overflow-hidden bg-white border border-slate-200 shadow-md cursor-pointer" onclick="openLightbox('https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1200&q=80', 'Golden Hour Reception', 'Weddings')">
+                    <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=600&q=80" alt="Wedding" class="w-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t from-darkSlate-900/80 via-darkSlate-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
+                        <span class="text-xs uppercase tracking-widest text-brandYellow font-bold mb-1">Weddings</span>
+                        <h4 class="font-serif text-xl font-bold text-white">Golden Hour Reception</h4>
+                        <p class="text-xs text-slate-200 mt-1">Click to view full screen</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- LIGHTBOX MODAL -->
+    <div id="lightbox" class="fixed inset-0 z-50 bg-darkSlate-900/95 backdrop-blur-md hidden items-center justify-center p-4">
+        <button onclick="closeLightbox()" class="absolute top-6 right-6 text-white hover:text-brandYellow text-3xl focus:outline-none z-10">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="max-w-5xl w-full flex flex-col items-center">
+            <img id="lightbox-img" src="" alt="Lightbox Image" class="max-h-[80vh] object-contain rounded-2xl shadow-2xl border-2 border-brandGreen mb-4">
+            <div class="text-center">
+                <span id="lightbox-category" class="text-xs uppercase tracking-widest text-brandYellow font-bold block mb-1">Category</span>
+                <h3 id="lightbox-title" class="font-serif text-2xl text-white font-bold">Title</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. ABOUT AND TRUST SECTION -->
+    <section id="about" class="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-slate-200 bg-white">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            <!-- Left: Imagery & Equipment showcase -->
+            <div class="relative">
+                <div class="relative rounded-3xl overflow-hidden border-4 border-white shadow-2xl">
+                    <img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1000&q=80" alt="Professional Camera Gear" class="w-full h-auto object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-darkSlate-900/60 via-transparent to-transparent"></div>
+                </div>
+                <div class="absolute -bottom-8 -right-8 bg-white border-2 border-brandGreen p-6 rounded-3xl shadow-2xl max-w-xs hidden sm:block">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 rounded-full bg-brandYellow text-darkSlate-900 flex items-center justify-center text-xl font-bold shadow-md">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-serif text-lg font-bold text-darkSlate-900">Top-Tier Quality</h4>
+                            <p class="text-xs text-darkSlate-600 font-medium">4K UHD & Professional Cinema Lenses</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Vision & Trust -->
+            <div>
+                <span class="text-xs uppercase tracking-[0.3em] text-brandGreen font-bold block mb-3">About Paccy Photographer</span>
+                <h2 class="font-serif text-3xl sm:text-5xl font-bold text-darkSlate-900 mb-6">Mastering the Art of Visual Storytelling</h2>
+                <p class="text-darkSlate-600 text-base leading-relaxed mb-6">
+                    Founded with a passion for preserving genuine human emotion, Paccy Photographer is a premier creative studio dedicated to luxury weddings, impactful portraits, and cinematic videography. We believe that every shutter click preserves a fleeting moment in eternity.
+                </p>
+                <p class="text-darkSlate-600 text-sm leading-relaxed mb-8">
+                    Equipped with state-of-the-art mirrorless cinema cameras, prime glass, multi-axis gimbals, and professional lighting rigs, our team ensures your memories are rendered with absolute perfection, rich tones, and timeless elegance.
+                </p>
+
+                <div class="grid grid-cols-2 gap-6 pt-6 border-t border-slate-200">
+                    <div class="bg-brandGreen-soft p-5 rounded-2xl border border-brandGreen/20">
+                        <h4 class="font-serif text-3xl font-bold text-brandGreen mb-1">500+</h4>
+                        <p class="text-xs text-darkSlate-700 uppercase tracking-wider font-semibold">Completed Projects</p>
+                    </div>
+                    <div class="bg-brandYellow-soft p-5 rounded-2xl border border-brandYellow/30">
+                        <h4 class="font-serif text-3xl font-bold text-brandYellow-dark mb-1">100%</h4>
+                        <p class="text-xs text-darkSlate-700 uppercase tracking-wider font-semibold">Client Satisfaction</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Professional Equipment Showcase -->
+        <div class="mt-20 pt-16 border-t border-slate-200">
+            <div class="text-center mb-12">
+                <span class="text-xs uppercase tracking-[0.3em] text-brandGreen font-bold block mb-2">Professional Standards</span>
+                <h3 class="font-serif text-2xl sm:text-3xl font-bold text-darkSlate-900">Our High-End Equipment</h3>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-6">
+                <div class="bg-slate-50 border border-slate-200 p-6 rounded-3xl text-center group hover:border-brandGreen transition-all hover:shadow-lg">
+                    <i class="fa-solid fa-camera text-3xl text-brandGreen mb-4 group-hover:scale-110 transition-transform"></i>
+                    <h4 class="font-serif text-lg font-bold text-darkSlate-900 mb-1">Full-Frame Bodies</h4>
+                    <p class="text-xs text-darkSlate-600">Sony & Canon Cinema Line</p>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 p-6 rounded-3xl text-center group hover:border-brandGreen transition-all hover:shadow-lg">
+                    <i class="fa-solid fa-circle-dot text-3xl text-brandYellow mb-4 group-hover:scale-110 transition-transform"></i>
+                    <h4 class="font-serif text-lg font-bold text-darkSlate-900 mb-1">Prime Lenses</h4>
+                    <p class="text-xs text-darkSlate-600">f/1.2 & f/1.4 Glass for Low Light</p>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 p-6 rounded-3xl text-center group hover:border-brandGreen transition-all hover:shadow-lg">
+                    <i class="fa-solid fa-video text-3xl text-brandGreen mb-4 group-hover:scale-110 transition-transform"></i>
+                    <h4 class="font-serif text-lg font-bold text-darkSlate-900 mb-1">Aerial Drones</h4>
+                    <p class="text-xs text-darkSlate-600">4K 60FPS Stunning Aerials</p>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 p-6 rounded-3xl text-center group hover:border-brandGreen transition-all hover:shadow-lg">
+                    <i class="fa-solid fa-lightbulb text-3xl text-brandYellow mb-4 group-hover:scale-110 transition-transform"></i>
+                    <h4 class="font-serif text-lg font-bold text-darkSlate-900 mb-1">Studio Lighting</h4>
+                    <p class="text-xs text-darkSlate-600">Aputure & Godox Setup</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. BOOKING AND CONTACT SECTION -->
+    <section id="contact" class="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-slate-200 bg-slate-50/50">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
+            <!-- Left Info -->
+            <div>
+                <span class="text-xs uppercase tracking-[0.3em] text-brandGreen font-bold block mb-3">Get in Touch</span>
+                <h2 class="font-serif text-3xl sm:text-5xl font-bold text-darkSlate-900 mb-6">Let's Capture Your Story Together</h2>
+                <p class="text-darkSlate-600 text-base leading-relaxed mb-8">
+                    Ready to book your session or inquire about availability? Fill out the form or reach out directly through WhatsApp, telephone, or email.
+                </p>
+
+                <div class="space-y-6">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 rounded-full bg-brandGreen-soft border border-brandGreen/30 flex items-center justify-center text-brandGreen text-lg shadow-sm">
+                            <i class="fa-solid fa-phone"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-darkSlate-600 uppercase tracking-wider font-bold">Telephone</p>
+                            <a href="tel:+250780000000" class="font-serif text-lg text-darkSlate-900 hover:text-brandGreen font-bold transition-colors">+250 780 000 000</a>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 rounded-full bg-brandYellow-soft border border-brandYellow/40 flex items-center justify-center text-brandYellow-dark text-lg shadow-sm">
+                            <i class="fa-solid fa-envelope"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-darkSlate-600 uppercase tracking-wider font-bold">Email Address</p>
+                            <a href="mailto:info@paccystudios.com" class="font-serif text-lg text-darkSlate-900 hover:text-brandGreen font-bold transition-colors">info@paccystudios.com</a>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center space-x-4">
+                        <div class="w-12 h-12 rounded-full bg-brandGreen-soft border border-brandGreen/30 flex items-center justify-center text-brandGreen text-lg shadow-sm">
+                            <i class="fa-solid fa-location-dot"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-darkSlate-600 uppercase tracking-wider font-bold">Studio Location</p>
+                            <p class="font-serif text-lg text-darkSlate-900 font-bold">Kigali City, Rwanda</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Social Links -->
+                <div class="mt-10 pt-8 border-t border-slate-200 flex items-center space-x-4">
+                    <a href="https://instagram.com" target="_blank" class="w-11 h-11 rounded-full bg-white border border-slate-200 flex items-center justify-center text-darkSlate-800 hover:text-white hover:bg-brandGreen transition-all shadow-sm">
+                        <i class="fa-brands fa-instagram text-lg"></i>
+                    </a>
+                    <a href="https://facebook.com" target="_blank" class="w-11 h-11 rounded-full bg-white border border-slate-200 flex items-center justify-center text-darkSlate-800 hover:text-white hover:bg-brandGreen transition-all shadow-sm">
+                        <i class="fa-brands fa-facebook-f text-lg"></i>
+                    </a>
+                    <a href="https://youtube.com" target="_blank" class="w-11 h-11 rounded-full bg-white border border-slate-200 flex items-center justify-center text-darkSlate-800 hover:text-white hover:bg-brandGreen transition-all shadow-sm">
+                        <i class="fa-brands fa-youtube text-lg"></i>
+                    </a>
+                    <a href="https://wa.me/250780000000" target="_blank" class="w-11 h-11 rounded-full bg-white border border-slate-200 flex items-center justify-center text-darkSlate-800 hover:text-white hover:bg-brandGreen transition-all shadow-sm">
+                        <i class="fa-brands fa-whatsapp text-lg"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right: Booking Form -->
+            <div class="bg-white border-2 border-slate-200 p-8 rounded-3xl shadow-xl">
+                <h3 class="font-serif text-2xl font-bold text-darkSlate-900 mb-6">Instant Booking Inquiry</h3>
+                <form id="booking-form" onsubmit="handleBooking(event)" class="space-y-6">
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-darkSlate-700 font-bold mb-2">Select Service</label>
+                        <select id="form-service" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-darkSlate-900 focus:outline-none focus:border-brandGreen focus:ring-2 focus:ring-brandGreen/20 transition-all font-medium">
+                            <option value="" disabled selected>Choose a photography service...</option>
+                            <option value="Wedding Photography and Videography">Wedding Photography & Videography</option>
+                            <option value="Birthday Parties and Celebrations">Birthday Parties & Celebrations</option>
+                            <option value="Corporate Events and Conferences">Corporate Events & Conferences</option>
+                            <option value="Graduation Photography">Graduation Photography</option>
+                            <option value="Portrait and Fashion Photography">Portrait & Fashion Photography</option>
+                            <option value="Engagement and Couple Photography">Engagement & Couple Shoots</option>
+                            <option value="Music Videos and Promotional Videos">Music Videos & Promos</option>
+                            <option value="Other Special Events">Other Special Events</option>
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider text-darkSlate-700 font-bold mb-2">Event Date</label>
+                            <input type="date" id="form-date" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-darkSlate-900 focus:outline-none focus:border-brandGreen focus:ring-2 focus:ring-brandGreen/20 transition-all font-medium">
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider text-darkSlate-700 font-bold mb-2">Location / Venue</label>
+                            <input type="text" id="form-location" placeholder="e.g. Kigali Convention Centre" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-darkSlate-900 focus:outline-none focus:border-brandGreen focus:ring-2 focus:ring-brandGreen/20 transition-all font-medium">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider text-darkSlate-700 font-bold mb-2">Your Name</label>
+                            <input type="text" id="form-name" placeholder="John Doe" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-darkSlate-900 focus:outline-none focus:border-brandGreen focus:ring-2 focus:ring-brandGreen/20 transition-all font-medium">
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider text-darkSlate-700 font-bold mb-2">Phone Number</label>
+                            <input type="tel" id="form-phone" placeholder="+250 780 000 000" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-darkSlate-900 focus:outline-none focus:border-brandGreen focus:ring-2 focus:ring-brandGreen/20 transition-all font-medium">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-darkSlate-700 font-bold mb-2">Additional Details / Vision</label>
+                        <textarea id="form-message" rows="4" placeholder="Tell us about your event, style preferences, or specific timings..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-darkSlate-900 focus:outline-none focus:border-brandGreen focus:ring-2 focus:ring-brandGreen/20 transition-all font-medium"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full py-4 bg-brandGreen hover:bg-brandYellow hover:text-darkSlate-900 text-white font-bold rounded-xl transition-all shadow-lg green-glow flex items-center justify-center space-x-2">
+                        <span>Submit Booking Request</span>
+                        <i class="fa-solid fa-paper-plane text-sm"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- FLOATING WHATSAPP BUTTON -->
+    <a href="https://wa.me/250780000000" target="_blank" class="fixed bottom-6 right-6 z-40 w-14 h-14 bg-[#25D366] hover:bg-[#20ba5a] text-white rounded-full flex items-center justify-center shadow-2xl transition-all hover:scale-110 group" aria-label="Chat on WhatsApp">
+        <i class="fa-brands fa-whatsapp text-3xl"></i>
+        <span class="absolute right-full mr-3 bg-darkSlate-900 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">Chat with Paccy</span>
+    </a>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-12 px-4 text-center text-darkSlate-600 text-sm">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 rounded-full bg-brandGreen text-white flex items-center justify-center font-bold">
+                    <i class="fa-solid fa-camera text-xs"></i>
+                </div>
+                <span class="font-serif text-lg font-bold text-darkSlate-900 tracking-wider">PACCY <span class="text-brandGreen">Studios</span></span>
+            </div>
+            <p class="font-medium">&copy; 2026 Paccy Photographer. All rights reserved. Crafted with White, Green & Gold visual harmony.</p>
+            <div class="flex space-x-6 text-sm font-semibold">
+                <a href="#hero" class="hover:text-brandGreen transition-colors">Privacy Policy</a>
+                <a href="#hero" class="hover:text-brandGreen transition-colors">Terms of Service</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC & ANIMATIONS -->
+    <script>
+        // 1. Cinematic Intro Shutter Animation
+        window.addEventListener('load', () => {
+            const loaderBar = document.getElementById('loader-bar');
+            const shutterOverlay = document.getElementById('shutter-overlay');
+
+            gsap.to(loaderBar, {
+                x: '0%',
+                duration: 1.2,
+                ease: 'power2.inOut',
+                onComplete: () => {
+                    gsap.to(shutterOverlay, {
+                        opacity: 0,
+                        duration: 0.8,
+                        onComplete: () => {
+                            shutterOverlay.style.display = 'none';
+                        }
+                    });
+                }
+            });
+        });
+
+        // 2. Hero Slideshow Logic
+        const slides = document.querySelectorAll('.hero-slide');
+        let currentSlide = 0;
+        setInterval(() => {
+            slides[currentSlide].style.opacity = '0';
+            slides[currentSlide].style.transform = 'scale(1)';
+            currentSlide = (currentSlide + 1) % slides.length;
+            slides[currentSlide].style.opacity = '1';
+            slides[currentSlide].style.transform = 'scale(1.05)';
+        }, 5000);
+
+        // 3. Mobile Menu Toggle
+        const menuBtn = document.getElementById('menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+
+        menuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('shadow-md');
+            } else {
+                navbar.classList.remove('shadow-md');
+            }
+        });
+
+        // 4. Portfolio Filter Logic
+        function filterGallery(category) {
+            const cards = document.querySelectorAll('.gallery-card');
+            const buttons = document.querySelectorAll('.filter-btn');
+
+            buttons.forEach(btn => {
+                if (btn.getAttribute('data-filter') === category) {
+                    btn.classList.remove('bg-white', 'text-darkSlate-700', 'border', 'border-slate-200');
+                    btn.classList.add('bg-brandGreen', 'text-white', 'shadow-md', 'green-glow');
+                } else {
+                    btn.classList.add('bg-white', 'text-darkSlate-700', 'border', 'border-slate-200');
+                    btn.classList.remove('bg-brandGreen', 'text-white', 'shadow-md', 'green-glow');
+                }
+            });
+
+            cards.forEach(card => {
+                if (category === 'all' || card.getAttribute('data-category') === category) {
+                    card.style.display = 'block';
+                    gsap.fromTo(card, { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 0.4 });
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Lightbox Modal Functions
+        function openLightbox(imgSrc, title, category) {
+            const lightbox = document.getElementById('lightbox');
+            const img = document.getElementById('lightbox-img');
+            const titleEl = document.getElementById('lightbox-title');
+            const catEl = document.getElementById('lightbox-category');
+
+            img.src = imgSrc;
+            titleEl.textContent = title;
+            catEl.textContent = category;
+
+            lightbox.classList.remove('hidden');
+            lightbox.classList.add('flex');
+        }
+
+        function closeLightbox() {
+            const lightbox = document.getElementById('lightbox');
+            lightbox.classList.remove('flex');
+            lightbox.classList.add('hidden');
+        }
+
+        // 5. Booking Pre-selection & Form Handling
+        function selectService(serviceName) {
+            const serviceSelect = document.getElementById('form-service');
+            serviceSelect.value = serviceName;
+            
+            document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function handleBooking(event) {
+            event.preventDefault();
+            
+            const service = document.getElementById('form-service').value;
+            const name = document.getElementById('form-name').value;
+            const date = document.getElementById('form-date').value;
+
+            const modal = document.getElementById('custom-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalMsg = document.getElementById('modal-message');
+
+            modalTitle.textContent = "Booking Received!";
+            modalMsg.textContent = `Thank you ${name}! Your request for ${service} on ${date} has been successfully submitted. Paccy Photographer will contact you shortly to confirm details.`;
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                document.getElementById('modal-content').classList.remove('scale-95');
+                document.getElementById('modal-content').classList.add('scale-100');
+            }, 10);
+
+            document.getElementById('booking-form').reset();
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('custom-modal');
+            modal.classList.add('opacity-0');
+            document.getElementById('modal-content').classList.remove('scale-100');
+            document.getElementById('modal-content').classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+    </script>
+</body>
+</html>
